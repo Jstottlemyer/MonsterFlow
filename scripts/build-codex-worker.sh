@@ -100,7 +100,7 @@ fi
 if [ "$PROBE" -eq 1 ]; then
   out="$(mktemp -t mf-codex-probe.XXXXXX)"
   err="$(mktemp -t mf-codex-probe-err.XXXXXX)"
-  "$CODEX" exec "${MODEL_ARGS[@]}" --sandbox read-only --ephemeral -o "$out" \
+  "$CODEX" exec ${MODEL_ARGS[@]+"${MODEL_ARGS[@]}"} --sandbox read-only --ephemeral -o "$out" \
     "Reply with exactly: OK" < /dev/null > /dev/null 2> "$err"
   rc=$?
   if [ "$rc" -eq 0 ] && [ -s "$out" ]; then
@@ -179,7 +179,7 @@ trap 'rm -f "$PROMPT"' EXIT
 
 REPORT="$TASK_DIR/$TASK.last.md"
 rm -f "$REPORT"
-"$CODEX" exec --cd "$REPO" "${MODEL_ARGS[@]}" \
+"$CODEX" exec --cd "$REPO" ${MODEL_ARGS[@]+"${MODEL_ARGS[@]}"} \
   --sandbox workspace-write \
   -c sandbox_workspace_write.network_access=false \
   --ephemeral --json \
