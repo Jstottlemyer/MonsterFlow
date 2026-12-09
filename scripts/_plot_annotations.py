@@ -536,16 +536,15 @@ def _iter_link_destinations(text):
                 if ch == quote:
                     quote = None
                 continue
-            if ch in ('"', "'") and index > opener.end() and text[index - 1].isspace():
-                quote = ch
+            if angle:
+                if ch == ">":
+                    angle = False
                 continue
             if ch == "<" and index == opener.end():
                 angle = True
                 continue
-            if ch == ">" and angle:
-                angle = False
-                continue
-            if angle:
+            if ch in ('"', "'") and index > opener.end() and text[index - 1].isspace():
+                quote = ch
                 continue
             if ch == "(":
                 depth += 1
@@ -602,7 +601,10 @@ def extract_links(file_path, repo_root=None):
         raw_target = raw_target.strip()
         # Markdown link titles are not part of local filenames.
         # Angle-bracket destinations may contain spaces, unlike bare paths.
-        title_match = re.fullmatch(r"(<[^>]+>|\S+)\s+(?:\"[^\"]*\"|'[^']*')", raw_target)
+        title_match = re.fullmatch(
+            r"""(<[^>]+>|\S+)\s+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')""",
+            raw_target,
+        )
         target = title_match.group(1) if title_match else raw_target
         if target.startswith("<") and target.endswith(">"):
             target = target[1:-1]

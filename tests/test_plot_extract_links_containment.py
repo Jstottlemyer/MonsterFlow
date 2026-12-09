@@ -132,6 +132,30 @@ class ExtractLinksContainmentTests(unittest.TestCase):
             self.assertEqual(extract_links(str(chapter), repo_root=str(root)), ["scene.md"])
 
 
+    def test_escaped_quotes_in_titles_are_not_part_of_local_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "double.md").touch()
+            (root / "single.md").touch()
+            chapter = root / "plot.md"
+            chapter.write_text(
+                r'[double](double.md "Scene \"Draft\" notes")' "\n"
+                r"[single](single.md 'Writer\'s notes')" "\n"
+            )
+            self.assertEqual(
+                extract_links(str(chapter), repo_root=str(root)),
+                ["double.md", "single.md"],
+            )
+
+    def test_literal_apostrophe_inside_angle_bracket_destination(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            filename = "Scene 'draft notes.md"
+            (root / filename).touch()
+            chapter = root / "plot.md"
+            chapter.write_text(f'[draft](<{filename}> "Review notes")' "\n")
+            self.assertEqual(extract_links(str(chapter), repo_root=str(root)), [filename])
+
     def test_angle_bracket_destinations_with_spaces_titles_and_fragments(self):
         # Contained paths with spaces use standard Markdown angle destinations.
         with tempfile.TemporaryDirectory() as temp:
