@@ -23,6 +23,7 @@ TESTS=(
   test-hooks.sh
   test-agents.sh
   test-skills.sh
+  test-portable-engineering.sh
   test-bump-version.sh
   # token-economics tests (cheapest first per code-review rec)
   test-no-raw-print.sh
@@ -36,6 +37,8 @@ TESTS=(
   test-dashboard-render.sh
   test-compute-persona-value.sh
   test-build-final.sh
+  # build-codex-workers — Codex /build workers + Phase 3 branch review
+  test-build-codex-worker.sh
   autorun-dryrun.sh
   # install-rewrite W4 — supply-chain gate first (cheap), then full install harness
   test-config-content.sh
