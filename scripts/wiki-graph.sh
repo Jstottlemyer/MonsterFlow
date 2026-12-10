@@ -36,7 +36,12 @@ STAGE=$(mktemp -d "$OUT/.graphify-stage.XXXXXX")
 trap 'rm -rf "$STAGE"' EXIT
 
 # Do not mutate the working graph, source symlink or cache until both passes succeed.
-"$GRAPHIFY" extract "$VAULT" --out "$STAGE"
+# The pinned CLI can return zero after skipping documents or losing chunks.
+"$GRAPHIFY" extract "$VAULT" --out "$STAGE" 2>&1 | tee "$STAGE/extract.log"
+if grep -Eq '^\[graphify extract\] (semantic extraction is incomplete:|GRAPHIFY_BACKEND=none: skipping LLM work \([1-9])|^\[graphify\] WARNING: [1-9][0-9]*/[0-9]+ semantic chunk\(s\) failed' "$STAGE/extract.log"; then
+  echo "Refusing to promote a graph with incomplete semantic coverage"
+  exit 2
+fi
 NEXT="$STAGE/graphify-out"
 [ -s "$NEXT/graph.json" ] || { echo "Missing extracted graph"; exit 2; }
 "$GRAPHIFY" cluster-only "$STAGE" --graph "$NEXT/graph.json" --no-label
