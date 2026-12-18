@@ -78,6 +78,9 @@
 ║  /goal       autonomous pipeline - EDUCATIONAL (prose below) ║
 ║  /rewind     roll back code+history to checkpoint - OPT-IN   ║
 ║  /autofix-pr  cloud PR watcher - AVOID (remote session)      ║
+║  /eval-builder  test /code-review vs past PRs - OPT-IN       ║
+║  /desktop    hand session to Claude Desktop - AVOID          ║
+║  /changelog  what's new since last update - EDUCATIONAL      ║
 ║                                                              ║
 ╠══════════════════════════════════════════════════════════════╣
 ║  AGENTS (on-disk): review(7) design(7) check(6) cr(9)          ║
